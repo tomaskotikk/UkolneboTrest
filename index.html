@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Úkol nebo Trest</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --bg-start: #6366f1;
+  --bg-end: #8b5cf6;
+  --card-bg: #ffffff;
+  --accent: #ef4444;
+  --accent2: #10b981;
+  --text: #1e293b;
+  --text-light: #64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+  color: var(--text);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+/* Floating particles */
+.particles {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 50%;
+  animation: float 20s infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px 24px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+.brand{
+  font-size: 22px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -0.5px;
+}
+.stats{
+  display: flex;
+  gap: 16px;
+}
+.stat-pill{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.25);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  color: white;
+  font-size: 15px;
+}
+
+.app{
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100vh - 80px);
+  position: relative;
+  z-index: 1;
+}
+
+.start-screen{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  margin-top: 80px;
+  max-width: 500px;
+  text-align: center;
+}
+.start-screen h1{
+  font-size: 56px;
+  font-weight: 900;
+  color: white;
+  letter-spacing: -2px;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+.start-screen .subtitle{
+  font-size: 18px;
+  color: rgba(255,255,255,0.9);
+  margin-top: -20px;
+}
+.start-btn{
+  background: white;
+  color: var(--bg-start);
+  border: 0;
+  padding: 18px 48px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.start-btn:hover{
+  transform: translateY(-3px);
+  box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+}
+.hint{
+  color: rgba(255,255,255,0.85);
+  line-height: 1.8;
+  font-size: 15px;
+  background: rgba(255,255,255,0.1);
+  padding: 20px 24px;
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.game{
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+}
+.deck{
+  position: relative;
+  width: 100%;
+  height: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.card{
+  width: 100%;
+  max-width: 400px;
+  background: var(--card-bg);
+  border-radius: 24px;
+  padding: 36px;
+  position: absolute;
+  touch-action: none;
+  user-select: none;
+  transition: transform 250ms cubic-bezier(.2,.9,.3,1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+
+.card .task{
+  font-size: 26px;
+  line-height: 1.4;
+  margin-bottom: 28px;
+  font-weight: 700;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  color: var(--text);
+}
+
+.card .shots{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  padding: 12px 20px;
+  border-radius: 16px;
+  font-weight: 900;
+  border: 2px solid #fca5a5;
+  color: #dc2626;
+  font-size: 17px;
+}
+
+.overlay{
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  pointer-events: none;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: white;
+  font-size: 36px;
+  z-index: 3;
+  letter-spacing: 1px;
+  transition: opacity 0.2s;
+}
+.overlay.show{opacity: 1}
+.overlay.right{
+  background: linear-gradient(135deg, rgba(16,185,129,0.95), rgba(5,150,105,0.95));
+}
+.overlay.left{
+  background: linear-gradient(135deg, rgba(239,68,68,0.95), rgba(220,38,38,0.95));
+}
+
+.card.right-tint{
+  box-shadow: 0 25px 70px rgba(16,185,129,0.4);
+  transform: scale(1.02);
+}
+.card.left-tint{
+  box-shadow: 0 25px 70px rgba(239,68,68,0.4);
+  transform: scale(1.02);
+}
+
+.info-panel{
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 24px;
+  margin-top: 24px;
+}
+.info-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.info-item{
+  text-align: center;
+}
+.info-value{
+  font-size: 28px;
+  font-weight: 900;
+  color: white;
+  display: block;
+  margin-bottom: 4px;
+}
+.info-label{
+  font-size: 13px;
+  color: rgba(255,255,255,0.8);
+  font-weight: 600;
+}
+
+.throw-right{transform: translateX(120vw) rotate(25deg); opacity: 0}
+.throw-left{transform: translateX(-120vw) rotate(-25deg); opacity: 0}
+.throw-up{transform: translateY(-120vh); opacity: 0}
+
+.confetti{
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 200;
+}
+
+@media (min-width:640px){
+  .start-screen h1{font-size: 64px}
+  .card .task{font-size: 28px}
+}
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <header class="topbar" id="topbar" style="display:none">
+    <div class="brand">🎮 Úkol nebo Trest</div>
+    <div class="stats">
+      <div class="stat-pill">
+        <span>✓</span>
+        <span id="doneCount">0</span>
+      </div>
+      <div class="stat-pill">
+        <span>🥃</span>
+        <span id="shotsCount">0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="app">
+    <div class="start-screen" id="startScreen">
+      <h1>Úkol nebo Trest</h1>
+      <p class="subtitle">Párty hra pro kamarády</p>
+      <button id="startBtn" class="start-btn">Začít hru</button>
+      <p class="hint">
+        👉 Doprava = splnil jsi úkol<br>
+        👈 Doleva = odmítl a vypiješ panáky<br>
+        👆 Nahoru = přeskočit na nový úkol
+      </p>
+    </div>
+
+    <div class="game" id="game" style="display:none">
+      <div class="deck" id="deck"></div>
+      
+      <div class="info-panel">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-value" id="doneInfo">0</span>
+            <span class="info-label">Splněno</span>
+          </div>
+          <div class="info-item">
+            <span class="info-value" id="shotsInfo">0</span>
+            <span class="info-label">Panáků</span>
+          </div>
+          <div class="info-item">
+            <span class="info-value" id="cardsLeft">72</span>
+            <span class="info-label">Zbývá</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <canvas id="confettiCanvas" class="confetti"></canvas>
+
+  <script>
+const startBtn = document.getElementById('startBtn');
+const startScreen = document.getElementById('startScreen');
+const gameEl = document.getElementById('game');
+const topbar = document.getElementById('topbar');
+const deckEl = document.getElementById('deck');
+const doneCountEl = document.getElementById('doneCount');
+const shotsCountEl = document.getElementById('shotsCount');
+const doneInfoEl = document.getElementById('doneInfo');
+const shotsInfoEl = document.getElementById('shotsInfo');
+const cardsLeftEl = document.getElementById('cardsLeft');
+const particlesEl = document.getElementById('particles');
+
+let doneCount = 0, shotsCount = 0;
+
+// Create floating particles
+for(let i=0; i<30; i++) {
+  const particle = document.createElement('div');
+  particle.className = 'particle';
+  particle.style.left = Math.random() * 100 + '%';
+  particle.style.animationDelay = Math.random() * 20 + 's';
+  particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+  particlesEl.appendChild(particle);
+}
+
+const tasks = [
+  {text:'Dej pusu hráči po tvé levici', shots:2},
+  {text:'Polib někoho na tvář', shots:3},
+  {text:'Udělej 5 kliků', shots:1},
+  {text:'Zazpívej refrén písničky', shots:2},
+  {text:'Napiš vtip do chatu', shots:1},
+  {text:'Odpověz na 3 rychlé otázky', shots:1},
+  {text:'Vypij půl panáka', shots:1},
+  {text:'Předveď taneční pohyb 10 s', shots:2},
+  {text:'Dej high-five všem na místě', shots:1},
+  {text:'Napodobí celebritu 15 s', shots:2},
+  {text:'Zatancuj jako robot 10 s', shots:2},
+  {text:'Řekni tajemství ze školy', shots:3},
+  {text:'Udělej 10 dřepů', shots:1},
+  {text:'Zavolej někomu a řekni "Mám tě rád"', shots:4},
+  {text:'Vypij 1 panáka', shots:1},
+  {text:'Vypij 2 panáky', shots:2},
+  {text:'Výzva: udělej 20 kliků', shots:3},
+  {text:'Dej pusu kamarádovi na líc', shots:2},
+  {text:'Polib ruku někomu naproti', shots:2},
+  {text:'Vypij panáka na ex', shots:2},
+  {text:'Udělej 5 kliků jednou rukou', shots:2},
+  {text:'Obejmi hráče naproti 5 s', shots:1},
+  {text:'Udělej 10 dřepů na jedné noze', shots:2},
+  {text:'Řekni největší trapas', shots:2},
+  {text:'Zatanči s očima zavřenýma', shots:2},
+  {text:'Předveď improvizovaný standup 30 s', shots:3},
+  {text:'Zpívej 20 s bez dechu', shots:2},
+  {text:'Udělej 3 kotrmelce', shots:2},
+  {text:'Vymysli 3 pravdy o sobě', shots:1},
+  {text:'Vyfoť se a pošli do skupiny', shots:2},
+  {text:'Řekni svoje tajné přezdívky', shots:2},
+  {text:'Předveď zvíře podle hlasu', shots:2},
+  {text:'Napiš vzkaz na papír a přečti', shots:1},
+  {text:'Ukaž taneční krok 15 s', shots:2},
+  {text:'Zazpívej náhodné slovo do melodie', shots:2},
+  {text:'Udělej 20 sekund plank', shots:2},
+  {text:'Řekni oblíbenou historku z dětství', shots:1},
+  {text:'Předveď trik s rukama 10 s', shots:2},
+  {text:'Dej 3 komplimenty lidem kolem', shots:1},
+  {text:'Udělej moonwalk po místnosti', shots:3},
+  {text:'Mluv 30 s v cizím přízvuku', shots:2},
+  {text:'Udělej handstand nebo zkus 5 s', shots:3},
+  {text:'Vymysli rap o někom v místnosti', shots:3},
+  {text:'Tancuj na židli 15 sekund', shots:2},
+  {text:'Řekni jazykolam 3x rychle', shots:2},
+  {text:'Udělej 15 jumping jacků', shots:2},
+  {text:'Změň jméno ve skupině na "Party King"', shots:1},
+  {text:'Zatanči salsu s někým', shots:3},
+  {text:'Udělej 20 dřepů rychle', shots:2},
+  {text:'Vymysli novou hru pro všechny', shots:3},
+  {text:'Předveď gymnastiku 20 s', shots:2},
+  {text:'Zpívej národní hymnu', shots:3},
+  {text:'Předveď módní přehlídku 30 s', shots:2},
+  {text:'Udělej breakdance pohyb', shots:3},
+  {text:'Mluv v rýmech 60 sekund', shots:4},
+  {text:'Zavolej náhodné číslo a popros o radu', shots:4},
+  {text:'Udělej tanec podle volby ostatních', shots:3},
+  {text:'Pošli crush zprávu "myslím na tebe"', shots:5},
+  {text:'Řekni 5 věcí, za které jsi vděčný', shots:1},
+  {text:'Předveď jógu 20 sekund', shots:2},
+  {text:'Řekni největší lež, co jsi řekl', shots:3},
+  {text:'Předveď operního pěvce', shots:2},
+  {text:'Udělej 30 sekund wall sit', shots:2},
+  {text:'Vypij 3 panáky', shots:3},
+  {text:'Polij se vodou', shots:4},
+  {text:'Běhej po místnosti jako T-Rex', shots:2},
+  {text:'Předveď zombii 20 sekund', shots:2},
+  {text:'Udělej 15 burpees', shots:3},
+  {text:'Tancuj ballet 20 sekund', shots:2},
+  {text:'Předveď káčera Donalda', shots:2},
+  {text:'Ukaž své nejhorší selfie všem', shots:2},
+  {text:'Řekni vše pozpátku 30 s', shots:3},
+];
+
+let deck = [];
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+
+function refillDeck(){
+  deck = tasks.slice();
+  shuffle(deck);
+  updateCardsLeft();
+}
+
+function updateCardsLeft(){
+  cardsLeftEl.textContent = deck.length;
+}
+
+function createCard(item){
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="task">${item.text}</div>
+    <div class="shots">🥃 ${item.shots}x panák${item.shots > 1 && item.shots < 5 ? 'y' : item.shots >= 5 ? 'ů' : ''}</div>
+    <div class="overlay"></div>
+  `;
+  el.item = item;
+  addPointerHandlers(el);
+  return el;
+}
+
+function nextCard(){
+  if(deck.length===0) refillDeck();
+  const item = deck.pop();
+  updateCardsLeft();
+  const card = createCard(item);
+  deckEl.prepend(card);
+}
+
+function addPointerHandlers(card){
+  let startX=0,startY=0,dx=0,dy=0,pressed=false;
+  const overlay = card.querySelector('.overlay');
+  
+  function updateOverlay(){
+    const t = Math.min(1, Math.abs(dx)/120);
+    if(dx>10){
+      overlay.className='overlay show right';
+      overlay.textContent='✓ SPLNĚNO';
+      card.classList.add('right-tint');
+      card.classList.remove('left-tint');
+    } else if(dx<-10){
+      overlay.className='overlay show left';
+      overlay.textContent='✗ ODMÍTNUTO';
+      card.classList.add('left-tint');
+      card.classList.remove('right-tint');
+    } else {
+      overlay.className='overlay';
+      card.classList.remove('left-tint','right-tint');
+    }
+    overlay.style.opacity = t;
+  }
+
+  card.addEventListener('pointerdown',e=>{
+    card.setPointerCapture(e.pointerId);
+    pressed=true;
+    startX=e.clientX;
+    startY=e.clientY;
+    card.style.transition='none';
+  });
+  
+  card.addEventListener('pointermove',e=>{
+    if(!pressed) return;
+    dx=e.clientX-startX;
+    dy=e.clientY-startY;
+    card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx/12}deg)`;
+    updateOverlay();
+  });
+  
+  card.addEventListener('pointerup',e=>{
+    pressed=false;
+    card.releasePointerCapture(e.pointerId);
+    card.style.transition='transform 300ms cubic-bezier(.2,.9,.3,1)';
+    const thr = 120;
+    
+    if(dx>thr){
+      acceptCard(card);
+    } else if(dx<-thr){
+      rejectCard(card);
+    } else if(dy<-thr){
+      skipCard(card);
+    } else {
+      card.style.transform='translate(0,0) rotate(0)';
+      overlay.className='overlay';
+      card.classList.remove('left-tint','right-tint');
+    }
+  });
+}
+
+function acceptCard(card){
+  card.classList.add('throw-right');
+  spawnConfetti(card, 'green');
+  doneCount++;
+  updateCounts();
+  setTimeout(()=>{card.remove(); nextCard();},350);
+}
+
+function rejectCard(card){
+  card.classList.add('throw-left');
+  spawnConfetti(card, 'red');
+  shotsCount += card.item.shots;
+  updateCounts();
+  setTimeout(()=>{card.remove(); nextCard();},350);
+}
+
+function skipCard(card){
+  card.classList.add('throw-up');
+  setTimeout(()=>{card.remove(); nextCard();},300);
+}
+
+function updateCounts(){
+  doneCountEl.textContent = doneCount;
+  shotsCountEl.textContent = shotsCount;
+  doneInfoEl.textContent = doneCount;
+  shotsInfoEl.textContent = shotsCount;
+}
+
+function spawnConfetti(card, color){
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  resizeCanvas();
+  const pieces = [];
+  const rect = card.getBoundingClientRect();
+  const count = 100;
+  const spread = 150;
+  
+  for(let i=0;i<count;i++){
+    const angle = (Math.random()-0.5)*spread*(Math.PI/180);
+    const speed = 6 + Math.random()*10;
+    pieces.push({
+      x:rect.left + rect.width/2,
+      y:rect.top + rect.height/2,
+      vx:Math.cos(angle)*speed,
+      vy:Math.sin(angle)*speed - 5,
+      size:8+Math.random()*12,
+      rot:Math.random()*360,
+      velR:(Math.random()-0.5)*12,
+      color:randomColor()
+    });
+  }
+  
+  let life=0;
+  const maxLife = 140;
+  
+  (function frame(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const p of pieces){
+      p.vy += 0.2;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.995;
+      p.rot += p.velR;
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      ctx.restore();
+    }
+    life++;
+    if(life<maxLife) requestAnimationFrame(frame);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  })();
+}
+
+function resizeCanvas(){
+  const c = document.getElementById('confettiCanvas');
+  c.width = innerWidth;
+  c.height = innerHeight;
+}
+
+window.addEventListener('resize', resizeCanvas);
+
+function randomColor(){
+  const cols = ['#ef4444','#f97316','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899'];
+  return cols[Math.floor(Math.random()*cols.length)];
+}
+
+startBtn.addEventListener('click', ()=>{
+  startScreen.style.display = 'none';
+  gameEl.style.display = 'block';
+  topbar.style.display = 'flex';
+  refillDeck();
+  for(let i=0;i<3;i++) nextCard();
+  resizeCanvas();
+});
+
+document.addEventListener('keydown',e=>{
+  const top = deckEl.firstChild;
+  if(!top) return;
+  if(e.key==='ArrowRight') acceptCard(top);
+  if(e.key==='ArrowLeft') rejectCard(top);
+  if(e.key==='ArrowUp') skipCard(top);
+});
+  </script>
+</body>
+</html>

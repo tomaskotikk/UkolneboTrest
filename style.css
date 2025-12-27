@@ -1,0 +1,76 @@
+:root{
+  --bg:#ffffff;
+  --accent:#e53935; /* red */
+  --accent2:#2e7d32; /* green */
+  --muted:#f4f4f6;
+  --glass: rgba(255,255,255,0.85);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background:linear-gradient(180deg,#fff 0%, #f8fafc 100%);
+  color:#111;
+  -webkit-font-smoothing:antialiased;
+}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--glass);backdrop-filter: blur(6px);position:sticky;top:0;z-index:50;border-bottom:1px solid #eee
+}
+.brand{font-family:'Bangers',sans-serif;font-size:20px}
+.counters{display:flex;gap:8px;align-items:center}
+.pill{padding:6px 10px;border-radius:20px;color:#fff;font-weight:600;font-size:14px}
+.pill.green{background:var(--accent2)}
+.pill.red{background:var(--accent)}
+
+.app{padding:20px;display:flex;flex-direction:column;align-items:center;min-height:calc(100vh - 68px)}
+.start-screen{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:30px}
+.start-screen h1{font-family:'Bangers',sans-serif;font-size:36px;margin:0}
+.play{background:var(--accent2);color:#fff;border:0;padding:12px 28px;border-radius:12px;font-size:18px}
+.hint{color:#666;font-size:13px;text-align:center;max-width:320px}
+
+.game{width:100%;max-width:420px;position:relative;display:flex;flex-direction:column;align-items:center}
+.deck{position:relative;width:100%;height:60vh;max-height:640px;display:flex;align-items:center;justify-content:center}
+.card{
+  width:92%;max-width:360px;background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(10,10,20,0.08);padding:22px;position:absolute;touch-action:none;user-select:none;transition:transform 260ms cubic-bezier(.2,.9,.3,1),opacity 200ms
+}
+.card .task{font-size:20px;line-height:1.2;margin-bottom:12px}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.shot{
+  display:inline-flex;align-items:center;gap:8px;background:#fff;padding:8px 10px;border-radius:12px;font-weight:700;border:1px solid #eee
+}
+.shots-ico{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:6px;background:linear-gradient(180deg,#fff,#f6f6f6);font-size:16px}
+
+.overlay{
+  position:absolute;inset:0;border-radius:18px;pointer-events:none;mix-blend-mode:normal;opacity:0;display:flex;align-items:center;justify-content:center;padding:0 18px;font-weight:900;color:#fff;font-size:20px;z-index:3;text-shadow:0 2px 6px rgba(0,0,0,0.18);overflow:hidden
+}
+.overlay .ov-bg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:88px;opacity:0.14;font-family:'Bangers',sans-serif}
+.overlay .ov-content{position:relative;display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px}
+.overlay .ov-ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,0.95);color:#111;font-size:20px;box-shadow:0 6px 18px rgba(10,10,20,0.06)}
+.overlay .ov-txt{font-family:'Bangers',sans-serif;font-size:20px;color:inherit}
+.overlay.right .ov-bg{color:var(--accent2)}
+.overlay.left .ov-bg{color:var(--accent)}
+.overlay.right .ov-content{background:linear-gradient(90deg, rgba(46,125,50,0.06), rgba(46,125,50,0.02));color:var(--accent2)}
+.overlay.left .ov-content{background:linear-gradient(90deg, rgba(229,57,53,0.06), rgba(229,57,53,0.02));color:var(--accent)}
+.overlay.show{opacity:1}
+.overlay.right{background:linear-gradient(90deg, rgba(46,125,50,0.12), rgba(46,125,50,0.06));color:var(--accent2)}
+.overlay.left{background:linear-gradient(90deg, rgba(229,57,53,0.12), rgba(229,57,53,0.06));color:var(--accent)}
+
+/* subtle tint on card itself while dragging */
+.card.right-tint{box-shadow:0 18px 40px rgba(46,125,50,0.12);border:1px solid rgba(46,125,50,0.06)}
+.card.left-tint{box-shadow:0 18px 40px rgba(229,57,53,0.12);border:1px solid rgba(229,57,53,0.06)}
+
+.controls{margin-top:10px}
+.mini{background:#fff;border:1px solid #eee;padding:8px 12px;border-radius:10px}
+
+/* throw classes */
+.throw-right{transform:translateX(120vw) rotate(20deg);opacity:0}
+.throw-left{transform:translateX(-120vw) rotate(-20deg);opacity:0}
+.throw-up{transform:translateY(-120vh) rotate(0deg);opacity:0}
+
+/* confetti */
+.confetti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:200}
+
+@media (min-width:640px){
+  .start-screen h1{font-size:44px}
+}
